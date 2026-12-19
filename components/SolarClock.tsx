@@ -332,16 +332,6 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
             >
                 {`${now.getMonth() + 1}月${currentDay}日 · 星期${weekday}`}
             </text>
-            {/* LCD 幽灵数字（未点亮的段码） */}
-            <text
-                x="0" y="2"
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize="37" letterSpacing="1" textLength="166" lengthAdjust="spacingAndGlyphs"
-                className="font-lcd fill-[#4ade80] opacity-[0.10] select-none"
-            >
-                88:88:88
-            </text>
             {/* Real digits (foreground) */}
             <text
                 x="0" y="2"
