@@ -6,6 +6,10 @@
 
 This contains everything you need to run your app locally.
 
+## 在线预览
+
+👉 **https://pytouch377.github.io/JieQi/**
+
 View your app in AI Studio: https://ai.studio/apps/drive/1xouX-wWW8IxEQKzFMNcJ7npg0DQXRVVo
 
 ## Run Locally

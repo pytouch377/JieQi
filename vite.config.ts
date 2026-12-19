@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
   const env = loadEnv(mode, '.', '');
   return {
+    base: '/JieQi/',
     plugins: [react()],
     define: {
       // This ensures your process.env.API_KEY in the code works after build
