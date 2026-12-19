@@ -10,12 +10,14 @@ if (apiKey) {
 
 export const generateTermInsight = async (term: SolarTerm): Promise<GeminiInsightData> => {
   if (!ai) {
-    // Return mock data if no API key is present to prevent crash
-    return {
-      poem: "请输入 API Key 以生成诗词。",
-      advice: "请输入 API Key 以获取养生建议。",
-      food: "暂无数据"
+    // 无 API Key 时的本地兜底内容，页面独立运行不报错
+    const bySeason: Record<string, GeminiInsightData> = {
+      Spring: { poem: "春有百花秋有月，\n夏有凉风冬有雪。", advice: "顺应春生之气，早睡早起，多到户外舒展筋骨。", food: "春笋、荠菜、韭菜等时令鲜蔬。" },
+      Summer: { poem: "接天莲叶无穷碧，\n映日荷花别样红。", advice: "夏日养心，午间小憩，饮食清淡、注意补水。", food: "绿豆汤、莲子、苦瓜等清热食材。" },
+      Autumn: { poem: "停车坐爱枫林晚，\n霜叶红于二月花。", advice: "秋燥伤肺，宜润燥养阴，早睡早起收敛神气。", food: "梨、百合、银耳、山药等润燥食材。" },
+      Winter: { poem: "晚来天欲雪，\n能饮一杯无。", advice: "冬宜藏养，早睡晚起，注意保暖、适度进补。", food: "羊肉、白萝卜、黑芝麻等温补食材。" },
     };
+    return bySeason[term.season] || bySeason.Spring;
   }
 
   const prompt = `

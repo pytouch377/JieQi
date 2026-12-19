@@ -43,8 +43,8 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
   
   // Enlarge the disk radii to fill 500x500 space
   const innerRadius = 110; 
-  const baseOuterRadius = 230;
-  const expandedOuterRadius = 255;
+  const baseOuterRadius = 224;
+  const expandedOuterRadius = 246;
 
   // Get current calendar date info
   const now = new Date();
@@ -118,7 +118,7 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
          
          // Logic for text placement radius - Moved OUTSIDE
          // If expanded, push further out to clear ticks
-         const labelR = isExpanded ? outerR + 25 : outerR + 15;
+         const labelR = isExpanded ? outerR + 20 : outerR + 14;
          
          const pos = polarToCartesian(cx, cy, labelR, termAngle);
          
@@ -139,7 +139,7 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
                 textAnchor="middle" 
                 dominantBaseline="middle"
                 transform={`rotate(${textRotate})`}
-                className={`font-serif text-[10px] ${isExpanded ? 'fill-stone-800 font-bold' : 'fill-stone-400 font-medium'}`}
+                className={`font-serif text-[11.5px] ${isExpanded ? 'fill-stone-800 font-bold' : 'fill-stone-500 font-medium'}`}
              >
                {term.name}
              </text>
@@ -227,7 +227,8 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
             key={monthNameDisplay}
             onMouseEnter={() => setHoveredMonth(index)}
             onMouseLeave={() => setHoveredMonth(null)}
-            className="transition-all duration-300"
+            onClick={() => setHoveredMonth(index)}
+            className="transition-all duration-300 cursor-pointer"
             style={{ transformOrigin: `${cx}px ${cy}px` }}
         >
             <path
@@ -262,10 +263,10 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
                         textAnchor="middle"
                         dominantBaseline="middle"
                         transform={`rotate(${labelRotate}, ${labelPos.x}, ${labelPos.y})`}
-                        className={`text-[12px] tracking-wider select-none pointer-events-none ${
+                        className={`text-[13px] tracking-wider select-none pointer-events-none ${
                             isCurrentCalendarMonth 
                                 ? 'fill-red-600 font-extrabold' 
-                                : (isExpanded ? 'fill-stone-400 font-bold' : 'fill-stone-300 font-bold')
+                                : (isExpanded ? 'fill-stone-500 font-bold' : 'fill-stone-400 font-bold')
                         }`}
                     >
                         {monthNameDisplay}
@@ -281,9 +282,9 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
   }, [activeMonthIndex, selectedTerm, onSelectTerm, currentCalendarMonthIndex, currentDay]);
 
   return (
-    <div className="relative w-full max-w-3xl aspect-square mx-auto my-6">
+    <div className="relative w-full max-w-[min(94vw,560px)] aspect-square mx-auto my-1">
       {/* ViewBox adjusted: 0 0 500 500 covers the area centered at 250,250 */}
-      <svg viewBox="0 0 500 500" className="w-full h-full drop-shadow-2xl overflow-visible">
+      <svg viewBox="-28 -28 556 556" className="w-full h-full drop-shadow-2xl overflow-visible">
         <circle cx={cx} cy={cy} r={baseOuterRadius} fill="#fafaf9" className="opacity-50" />
         
         {monthSegments}
@@ -298,7 +299,8 @@ const SolarClock: React.FC<SolarClockProps> = ({ currentTerm, selectedTerm, onSe
                 x="0" y="0" 
                 textAnchor="middle" 
                 dominantBaseline="central" 
-                className="font-lcd text-5xl fill-[#4ade80] select-none tracking-widest drop-shadow-[0_0_5px_rgba(74,222,128,0.8)]"
+                fontSize="37" letterSpacing="1" textLength="166" lengthAdjust="spacingAndGlyphs"
+                className="font-lcd fill-[#4ade80] select-none drop-shadow-[0_0_5px_rgba(74,222,128,0.8)]"
             >
                 {currentTime.toLocaleTimeString('zh-CN', { hour12: false })}
             </text>

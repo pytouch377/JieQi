@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { GeminiInsightData, SolarTerm } from '../types';
 import { generateTermInsight } from '../services/geminiService';
+import { SOLAR_TERMS } from '../constants';
 
 interface InfoPanelProps {
   term: SolarTerm;
@@ -40,14 +41,23 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
     };
   }, [term]);
 
-  // Format date to "X月X日"
-  const dateStr = term.approxDate.replace(/([A-Za-z]+)\s(\d+)/, (match, m, d) => {
-    const monthMap: Record<string, string> = {'Jan':'1','Feb':'2','Mar':'3','Apr':'4','May':'5','Jun':'6','Jul':'7','Aug':'8','Sep':'9','Oct':'10','Nov':'11','Dec':'12'};
-    return `${monthMap[m]}月${d}日`;
-  });
+  // 节气区间：本节气日 — 下一节气前一日；当前节气另显示距下一节气天数
+  const monthMap: Record<string, number> = {'Jan':1,'Feb':2,'Mar':3,'Apr':4,'May':5,'Jun':6,'Jul':7,'Aug':8,'Sep':9,'Oct':10,'Nov':11,'Dec':12};
+  const parseDate = (s: string) => { const [m, d] = s.split(' '); return { month: monthMap[m], day: parseInt(d, 10) }; };
+  const fmt = (month: number, day: number) => `${month}月${day}日`;
+  const start = parseDate(term.approxDate);
+  const nextTerm = SOLAR_TERMS[term.id % SOLAR_TERMS.length];
+  const nextStart = parseDate(nextTerm.approxDate);
+  const year = new Date().getFullYear();
+  const endDate = new Date(year, nextStart.month - 1, nextStart.day - 1);
+  const rangeStr = `${fmt(start.month, start.day)} — ${fmt(endDate.getMonth() + 1, endDate.getDate())}`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  let nextDate = new Date(year, nextStart.month - 1, nextStart.day);
+  if (nextDate <= today) nextDate = new Date(year + 1, nextStart.month - 1, nextStart.day);
+  const daysToNext = Math.round((nextDate.getTime() - today.getTime()) / 86400000);
 
   return (
-    <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm border border-stone-200 transition-all duration-500">
+    <div className="mt-3 bg-white/80 backdrop-blur-sm rounded-2xl p-5 md:p-6 shadow-sm border border-stone-200 transition-all duration-500">
       <div className="flex items-start justify-between mb-4 border-b border-stone-100 pb-4">
         <div>
           <h2 className="text-3xl font-serif text-stone-800">{term.name}</h2>
@@ -59,9 +69,12 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
                     当前节气
                 </span>
             )}
-            <span className={`text-lg font-serif ${isCurrent ? 'text-stone-800 font-bold' : 'text-stone-500'}`}>
-                公历 {dateStr}
+            <span className={`text-base md:text-lg font-serif whitespace-nowrap ${isCurrent ? 'text-stone-800 font-bold' : 'text-stone-500'}`}>
+                {rangeStr}
             </span>
+            {isCurrent && (
+                <span className="text-xs text-stone-500 mt-0.5">距{nextTerm.name}还有 {daysToNext} 天</span>
+            )}
         </div>
       </div>
 
@@ -72,9 +85,9 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
         </p>
 
         {/* AI Content Area */}
-        <div className="min-h-[200px]">
+        <div>
             {loading ? (
-                <div className="flex flex-col items-center justify-center h-40 space-y-3">
+                <div className="flex flex-col items-center justify-center h-24 space-y-3">
                     <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-800 rounded-full animate-spin"></div>
                     <span className="text-xs text-stone-400 animate-pulse">正在寻访古籍智慧...</span>
                 </div>

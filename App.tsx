@@ -33,10 +33,10 @@ const App: React.FC = () => {
          <div className="absolute bottom-0 left-20 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000"></div>
       </div>
 
-      <div className="relative max-w-2xl mx-auto px-4 py-8 md:py-12 flex flex-col items-center">
+      <div className="relative max-w-2xl mx-auto px-4 py-5 md:py-10 flex flex-col items-center">
         
         {/* Header */}
-        <header className="text-center mb-8 z-10">
+        <header className="text-center mb-3 md:mb-6 z-10">
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-stone-900 tracking-tight mb-2">
             岁时 · 节气
           </h1>
@@ -46,7 +46,7 @@ const App: React.FC = () => {
         </header>
 
         {/* The Clock Visualizer */}
-        <div className="w-full mb-6 z-10">
+        <div className="w-full mb-1 z-10">
           <SolarClock 
             currentTerm={currentTerm} 
             selectedTerm={selectedTerm} 
