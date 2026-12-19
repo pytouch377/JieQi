@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { GeminiInsightData, SolarTerm } from '../types';
 import { generateTermInsight } from '../services/geminiService';
-import { SOLAR_TERMS } from '../constants';
+import { getOccurrenceInYear, getTodayInfo } from '../services/solarLogic';
 
 interface InfoPanelProps {
   term: SolarTerm;
@@ -41,20 +41,20 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
     };
   }, [term]);
 
-  // 节气区间：本节气日 — 下一节气前一日；当前节气另显示距下一节气天数
-  const monthMap: Record<string, number> = {'Jan':1,'Feb':2,'Mar':3,'Apr':4,'May':5,'Jun':6,'Jul':7,'Aug':8,'Sep':9,'Oct':10,'Nov':11,'Dec':12};
-  const parseDate = (s: string) => { const [m, d] = s.split(' '); return { month: monthMap[m], day: parseInt(d, 10) }; };
-  const fmt = (month: number, day: number) => `${month}月${day}日`;
-  const start = parseDate(term.approxDate);
-  const nextTerm = SOLAR_TERMS[term.id % SOLAR_TERMS.length];
-  const nextStart = parseDate(nextTerm.approxDate);
-  const year = new Date().getFullYear();
-  const endDate = new Date(year, nextStart.month - 1, nextStart.day - 1);
-  const rangeStr = `${fmt(start.month, start.day)} — ${fmt(endDate.getMonth() + 1, endDate.getDate())}`;
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  let nextDate = new Date(year, nextStart.month - 1, nextStart.day);
-  if (nextDate <= today) nextDate = new Date(year + 1, nextStart.month - 1, nextStart.day);
-  const daysToNext = Math.round((nextDate.getTime() - today.getTime()) / 86400000);
+  // 节气区间用天文算法的真实交节日（北京时间）
+  const fmt = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
+  const todayInfo = getTodayInfo();
+  const occurrence = isCurrent
+    ? todayInfo.occurrence
+    : getOccurrenceInYear(term, new Date().getFullYear());
+  const nextTerm = occurrence.nextTerm;
+  const endDate = new Date(occurrence.nextStart.getTime() - 86400000);
+  const rangeStr = `${fmt(occurrence.start)} — ${fmt(endDate)}`;
+  const fmtDuration = (min: number) => `${Math.floor(min / 60)}小时${Math.round(min % 60)}分`;
+  const delta = todayInfo.dayLengthDeltaSec;
+  const deltaStr = delta === 0
+    ? '与昨日持平'
+    : `较昨日${delta > 0 ? '长' : '短'}约${Math.abs(delta) >= 90 ? `${Math.round(Math.abs(delta) / 60)}分钟` : `${Math.abs(delta)}秒`}`;
 
   return (
     <div className="mt-3 bg-white/80 backdrop-blur-sm rounded-2xl p-5 md:p-6 shadow-sm border border-stone-200 transition-all duration-500">
@@ -73,7 +73,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
                 {rangeStr}
             </span>
             {isCurrent && (
-                <span className="text-xs text-stone-500 mt-0.5">距{nextTerm.name}还有 {daysToNext} 天</span>
+                <span className="text-xs text-stone-500 mt-0.5">距{nextTerm.name}还有 {todayInfo.daysToNext} 天</span>
             )}
         </div>
       </div>
@@ -83,6 +83,36 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
         <p className="text-stone-600 italic">
           "{term.description}"
         </p>
+
+        {/* 今日：节气进度 + 昼夜长短（仅当前节气） */}
+        {isCurrent && (
+          <div className="bg-stone-50 rounded-lg p-4">
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="text-stone-700">
+                今天是{term.name}第 <b className="text-stone-900">{todayInfo.dayIndex}</b> 天
+                <span className="text-stone-400"> / 共{occurrence.totalDays}天</span>
+              </span>
+              <span className="text-stone-500 text-xs">距{nextTerm.name} {todayInfo.daysToNext} 天</span>
+            </div>
+            <div className="mt-2 h-1.5 rounded-full bg-stone-200 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-700"
+                style={{ width: `${Math.round((todayInfo.dayIndex / occurrence.totalDays) * 100)}%`, backgroundColor: term.color }}
+              />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <span className="text-stone-400 text-xs block">白昼（北纬35°约）</span>
+                <span className="text-stone-800 font-medium">{fmtDuration(todayInfo.dayLengthMin)}</span>
+                <span className="text-stone-500 text-xs ml-1.5">{deltaStr}</span>
+              </div>
+              <div>
+                <span className="text-stone-400 text-xs block">夜晚（约）</span>
+                <span className="text-stone-800 font-medium">{fmtDuration(todayInfo.nightLengthMin)}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* AI Content Area */}
         <div>
@@ -101,8 +131,15 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {/* Advice */}
+                        <div className="bg-stone-50 p-4 rounded-lg">
+                             <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest mb-2">物候</h3>
+                             <p className="text-sm text-stone-700 leading-relaxed">
+                                {term.phenology}
+                             </p>
+                        </div>
+
                         <div className="bg-stone-50 p-4 rounded-lg">
                              <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest mb-2 flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -111,7 +148,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ term, isCurrent }) => {
                                 养生之道
                              </h3>
                              <p className="text-sm text-stone-700 leading-relaxed">
-                                {insight.advice}
+                                {term.wellness}
                              </p>
                         </div>
 

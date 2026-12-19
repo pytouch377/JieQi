@@ -7,6 +7,8 @@ export interface SolarTerm {
   approxDate: string; // e.g., "Feb 4"
   color: string;
   description: string;
+  phenology: string; // 物候一句
+  wellness: string;  // 养生一句
 }
 
 export interface GeminiInsightData {
